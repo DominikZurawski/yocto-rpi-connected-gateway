@@ -11,7 +11,15 @@ image="$2"
 expected_sha="$3"
 public_key="${4:-}"
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+# Standardowa nazwa obrazu pozwala sprawdzić alias przed nadpisaniem karty.
+if [[ "${image##*/}" == thread-router-otbr-image*.wic.bz2 && $# -ne 4 ]]; then
+    printf 'Dla obrazu OTBR podaj także klucz publiczny SSH i przygotuj profil lokalny.\n' >&2
+    exit 1
+fi
 if [[ $# -eq 4 ]]; then
+    if [[ "${image##*/}" == thread-router-otbr-image*.wic.bz2 || -e "$project_dir/.local/otbr-rcp-port" ]]; then
+        bash "$project_dir/scripts/provision-otbr-card.sh" --check
+    fi
     profile="$project_dir/.local/wifi-default"
     if [[ ! -f "$profile" || "$(stat -Lc %a -- "$profile")" != 600 ]]; then
         printf 'Automatyczna konfiguracja wymaga pliku %s z trybem 0600.\n' "$profile" >&2

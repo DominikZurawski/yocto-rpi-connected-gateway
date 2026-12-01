@@ -123,5 +123,7 @@ PY
 sudo install -o root -g root -m 0600 "$work_dir/wifi.conf" "$mount_dir/etc/rpi-health-monitor/wifi.conf"
 # OpenSSH odczytuje klucz publiczny z uprawnieniami użytkownika developer.
 sudo install -o root -g root -m 0644 "$public_key" "$mount_dir/etc/ssh/authorized_keys/developer"
+printf 'Konfiguracja Wi-Fi i SSH zapisana na karcie.\n'
+bash "$project_dir/scripts/provision-otbr-card.sh" "$mount_dir"
 sudo umount "$mount_dir"
 printf 'Karta jest gotowa do uruchomienia Raspberry Pi.\n'
