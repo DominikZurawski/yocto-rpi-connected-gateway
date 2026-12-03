@@ -1,0 +1,21 @@
+[Unit]
+Description=Zigbee2MQTT for PMG24
+Requires=mosquitto.service
+After=mosquitto.service
+
+[Service]
+User=zigbee2mqtt
+Group=zigbee2mqtt
+SupplementaryGroups=dialout
+WorkingDirectory=/opt/zigbee2mqtt/app
+Environment=NODE_ENV=production
+Environment=ZIGBEE2MQTT_DATA=/var/lib/zigbee2mqtt
+Environment=LD_LIBRARY_PATH=/opt/zigbee2mqtt/lib:/opt/zigbee2mqtt/usr/lib
+ExecStart=/opt/zigbee2mqtt/lib/ld-musl-aarch64.so.1 /opt/zigbee2mqtt/usr/bin/node index.js
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

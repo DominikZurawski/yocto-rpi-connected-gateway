@@ -125,5 +125,10 @@ sudo install -o root -g root -m 0600 "$work_dir/wifi.conf" "$mount_dir/etc/rpi-h
 sudo install -o root -g root -m 0644 "$public_key" "$mount_dir/etc/ssh/authorized_keys/developer"
 printf 'Konfiguracja Wi-Fi i SSH zapisana na karcie.\n'
 bash "$project_dir/scripts/provision-otbr-card.sh" "$mount_dir"
+# Obraz Zigbee korzysta z aliasu tego samego PMG24, zapisanego wcześniej dla OTBR.
+if sudo test -f "$mount_dir/etc/zigbee-router-image"; then
+    bash "$project_dir/scripts/zigbee/provision-card.sh" "$mount_dir" \
+        "$(cat -- "$project_dir/.local/otbr-rcp-port")"
+fi
 sudo umount "$mount_dir"
 printf 'Karta jest gotowa do uruchomienia Raspberry Pi.\n'

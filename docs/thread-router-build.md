@@ -89,6 +89,17 @@ Przed pełnym buildem sprawdź wolne miejsce w katalogu roboczym i możliwość 
   if [[ ${image##*/} == thread-router-otbr-image*.wic.bz2 ]]; then
     bash scripts/provision-otbr-card.sh --check
   fi
+  if [[ ${image##*/} == zigbee-router-image*.wic.bz2 ]]; then
+    converter_dir="$(realpath -e -- ../../ESP32/OpenRoomNode/tools/zigbee)"
+    for file in install-converter.sh openroom-zb.mjs 20-openroom-converter.conf; do
+      test -s "$converter_dir/$file"
+    done
+    command -v mosquitto_passwd >/dev/null || {
+      printf 'Brakuje mosquitto_passwd. Karta nie została zapisana.\n' >&2
+      exit 1
+    }
+    bash scripts/provision-otbr-card.sh --check
+  fi
   work=$(mktemp -d "$HOME/yocto/card-setup.XXXXXX")
   trap 'rm -rf -- "$work"' EXIT
   mkdir -m 700 "$work/.local" "$work/scripts"
@@ -97,6 +108,11 @@ Przed pełnym buildem sprawdź wolne miejsce w katalogu roboczym i możliwość 
     install -m 600 .local/otbr-rcp-port "$work/.local/otbr-rcp-port"
   fi
   cp scripts/{remove-deploy-card,provision-wifi-card,provision-otbr-card}.sh "$work/scripts/"
+  if [[ ${image##*/} == zigbee-router-image*.wic.bz2 ]]; then
+    mkdir "$work/scripts/zigbee"
+    cp scripts/zigbee/{prepare-pi-smoke.py,provision-card.sh,zigbee2mqtt.service} "$work/scripts/zigbee/"
+    cp "$converter_dir"/{install-converter.sh,openroom-zb.mjs,20-openroom-converter.conf} "$work/scripts/zigbee/"
+  fi
   lsblk -e 7 -o PATH,SIZE,MODEL,TRAN,TYPE,FSTYPE,LABEL,MOUNTPOINTS
   read -r -p 'Ścieżka całej karty potwierdzona w lsblk: ' card
   sha=$(sha256sum -- "$image" | cut -d ' ' -f 1)
