@@ -4,12 +4,12 @@ Na tym kroku przygotowujemy minimalny Linux z systemd, Wi-Fi i SSH. Wariant `thr
 
 ## Próba metadanych na Ubuntu
 
-Wklej całość do Bash. Blok korzysta z przypiętych źródeł używanych przez rpi-sentinel. Tworzy osobny katalog roboczy na ext4 w katalogu domowym. Nigdy nie uruchamia budowania obrazu ani zapisu karty microSD.
+Wklej całość do Bash uruchomionego w katalogu głównym tego repozytorium lub w jego podkatalogu. Blok korzysta z przypiętych źródeł używanych przez rpi-sentinel. Tworzy osobny katalog roboczy na ext4 w katalogu domowym. Nigdy nie uruchamia budowania obrazu ani zapisu karty microSD.
 
 ```bash
 (
     set -e -o pipefail
-    project="/mnt/windows1/Wspolne/Dokumenty/Projekty/Yocto/yocto-rpi-thread-border-router"
+    project=$(git rev-parse --show-toplevel)
     layers="$HOME/yocto/rpi-sentinel-wrynose/layers"
     build_dir="$HOME/yocto/build-thread-router"
 
